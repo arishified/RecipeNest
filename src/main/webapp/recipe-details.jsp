@@ -1,4 +1,3 @@
-
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
@@ -67,6 +66,38 @@
         }
 
         .back-link:hover { text-decoration: underline; }
+
+        .owner-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid #e5e5dc;
+        }
+
+        .edit-btn {
+            display: inline-block;
+            background: #244c3b;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .edit-btn:hover { background: #356b52; }
+
+        .delete-btn {
+            background: #a12b1d;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .delete-btn:hover { background: #7f2015; }
 
         .rating-card, .comment-card { margin-top: 25px; }
 
@@ -138,7 +169,7 @@
 
 <main>
     <a class="back-link"
-       href="${pageContext.request.contextPath}/">
+       href="${pageContext.request.contextPath}/home">
         &larr; Back to recipes
     </a>
 
@@ -158,36 +189,51 @@
 
         <h2>Instructions</h2>
         <div class="content"><c:out value="${recipe.instructions}" /></div>
+
+        <c:if test="${not empty sessionScope.userId && sessionScope.userId == recipe.userId}">
+            <div class="owner-actions">
+                <a class="edit-btn"
+                   href="${pageContext.request.contextPath}/edit-recipe?id=${recipe.recipeId}">
+                    Edit Recipe
+                </a>
+                <form action="${pageContext.request.contextPath}/delete-recipe"
+                      method="post"
+                      style="margin: 0;"
+                      onsubmit="return confirm('Are you sure you want to delete this recipe?');">
+                    <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                    <input type="hidden" name="recipeId" value="${recipe.recipeId}">
+                    <button type="submit" class="delete-btn">Delete Recipe</button>
+                </form>
+            </div>
+        </c:if>
     </article>
 
     <!-- Recipe ratings -->
     <section class="rating-card">
         <h2>Recipe Rating</h2>
 
-        
-<p class="average-rating">
-    <c:choose>
-        <c:when test="${ratingCount > 0}">
-            <c:out value="${String.format('%.2f', averageRating)}" />
-            / 5 ⭐
-            (<c:out value="${ratingCount}" />
+        <p class="average-rating">
             <c:choose>
-                <c:when test="${ratingCount == 1}">rating</c:when>
-                <c:otherwise>ratings</c:otherwise>
-            </c:choose>)
-        </c:when>
-        <c:otherwise>
-            Not rated yet
-        </c:otherwise>
-    </c:choose>
-</p>
-
+                <c:when test="${ratingCount > 0}">
+                    <c:out value="${String.format('%.2f', averageRating)}" />
+                    / 5 ⭐
+                    (<c:out value="${ratingCount}" />
+                    <c:choose>
+                        <c:when test="${ratingCount == 1}">rating</c:when>
+                        <c:otherwise>ratings</c:otherwise>
+                    </c:choose>)
+                </c:when>
+                <c:otherwise>
+                    Not rated yet
+                </c:otherwise>
+            </c:choose>
+        </p>
 
         <p>Enjoyed this recipe? Give it a rating!</p>
 
         <form action="${pageContext.request.contextPath}/rate"
               method="post">
-
+            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
             <input type="hidden" name="recipeId"
                    value="${recipe.recipeId}">
 
@@ -221,7 +267,7 @@
 
         <form action="${pageContext.request.contextPath}/comment"
               method="post">
-
+            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
             <input type="hidden" name="recipeId"
                    value="${recipe.recipeId}">
 

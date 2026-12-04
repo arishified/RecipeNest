@@ -139,6 +139,7 @@
 
         <form action="${pageContext.request.contextPath}/login"
               method="post">
+              <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
 
             <label for="email">Email address</label>
             <input type="email" id="email" name="email"

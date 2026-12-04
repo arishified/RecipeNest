@@ -83,6 +83,7 @@
 
         <form action="${pageContext.request.contextPath}/add-recipe"
               method="post">
+              <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
 
             <label for="title">Recipe Name *</label>
             <input type="text" id="title" name="title"

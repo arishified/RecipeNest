@@ -127,6 +127,7 @@
 
         <form action="${pageContext.request.contextPath}/register"
               method="post">
+              <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
 
             <label for="name">Full name</label>
             <input type="text" id="name" name="name"

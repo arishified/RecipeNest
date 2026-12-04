@@ -211,12 +211,20 @@ RecipeNest is containerized with Docker and deployed on **Render** connected to 
 - Dietary tags and nutritional breakdown
 - CI/CD pipeline with GitHub Actions
 
+## 👥 Team & Responsibilities
+
+| Member | Role | Key Contributions |
+|---|---|---|
+| **Aarish Alam** (Team Lead) | Full-Stack Architecture, Security & DevOps | Layered Servlet/Service/DAO design, security filters (`CsrfFilter`, `AuthenticationFilter`, `BCrypt`), HikariCP pooling, JUnit 5/Mockito test suites, Docker/Render deployment, and code integration |
+| **Mohammad Shaklain Reza** | Frontend & UI/UX | JSP views, JSTL XSS-safe rendering, responsive green-and-cream CSS styling, and pagination layout |
+| **Chetan Pandey** | Database & Data Modeling | Relational MySQL schema design (`users`, `recipes`, `ratings`, `comments`), foreign key constraints, and seed data scripts |
+| **Himanshu** | QA Testing & Documentation | End-to-end manual workflow testing (CRUD, auth, search/filter), bug verification, and project documentation |
+
 ## 🎓 Academic Project
 
-RecipeNest was developed as a Java web development project to demonstrate object-oriented programming, layered web architecture, database connectivity, security best practices, automated unit testing, and cloud deployment.
+RecipeNest was developed as a collaborative Java web development project at Galgotias University to demonstrate object-oriented programming, layered web architecture, database connectivity, security best practices, automated unit testing, and cloud deployment.
 
-**Developer:** Aarish Alam  
-**GitHub:** [arishified](https://github.com/arishified)
+**Team Lead:** Aarish Alam ([arishified](https://github.com/arishified))
 
 ---
 

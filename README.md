@@ -1,76 +1,76 @@
 # 🍲 RecipeNest — Online Recipe Sharing Platform
 
-RecipeNest is a Java-based web application that allows users to discover recipes, share their own dishes, and interact with a food-loving community. The application uses a MySQL database to store user accounts, recipes, ratings, and comments.
+RecipeNest is a full-stack Java web application that allows users to discover recipes, share their own dishes, and interact with a food-loving community. Built with Jakarta Servlets, JSP/JSTL, HikariCP, and MySQL (TiDB Cloud), it implements a layered architecture with enterprise security hardening and automated unit testing.
 
 ## 🌐 Live Demo
 
-- **Live Website:** https://recipenest-production-8167.up.railway.app/
+- **Live Website:** https://recipenest-m8ns.onrender.com
 - **GitHub Repository:** https://github.com/arishified/RecipeNest
+
+> **Note on Live Demo Startup Time:** The live demo is hosted on Render's free tier, which automatically spins down instances after periods of inactivity. If the server is asleep, the **initial request may take 40–50 seconds** to wake up before loading—subsequent navigation will be instant.
 
 ## 📌 Project Overview
 
-Finding recipes across different websites and personal notes can be inconvenient. RecipeNest provides a centralized platform where users can explore recipes, read cooking instructions, and contribute their own recipes.
+Finding recipes across different websites and personal notes can be inconvenient. RecipeNest provides a centralized platform where users can explore recipes, read cooking instructions, manage their own contributions, and engage with other cooks.
 
-The project demonstrates the development of a database-driven web application using Java, JSP, Servlets, JDBC, and MySQL.
+The project demonstrates production-oriented Java web development using Jakarta Servlets, JSP/JSTL, Service/DAO layering, HikariCP connection pooling, MySQL, Docker, and JUnit 5/Mockito testing.
 
 ## ✨ Features
 
-- **User Registration:** Create a new account.
-- **User Login and Logout:** Authenticate users and manage their sessions.
-- **Browse Recipes:** View recipes available on the platform.
-- **Search and Filter:** Search recipes and filter them by category.
-- **Recipe Details:** View descriptions, ingredients, and cooking instructions.
-- **Add Recipes:** Submit recipes with titles, descriptions, ingredients, instructions, and categories.
-- **Ratings and Comments:** Interact with recipes through ratings and comments.
-- **Database Integration:** Store and retrieve application data using MySQL.
-- **Responsive Interface:** A clean interface with a green-and-cream colour scheme.
+- **User Registration & Authentication:** Create an account and log in securely with `BCrypt` password hashing and session fixation protection.
+- **Full Recipe CRUD & Ownership Control:** Add, view, edit, and delete recipes with strict service-layer ownership checks (`UnauthorizedActionException`).
+- **Browse & Server-Side Pagination:** View recipes in a clean paginated grid (`6` recipes per page).
+- **Search and Category Filter:** Search recipes by keyword and filter by category.
+- **Recipe Details:** View descriptions, ingredients, cooking instructions, and average ratings.
+- **Ratings and Comments:** Rate recipes (1–5 stars, one rating per user) and post comments with XSS-safe rendering.
+- **Enterprise Security:** Synchronizer Token Pattern CSRF protection across all `POST` forms, `HttpOnly` session cookies, and custom error handling.
+- **Responsive Interface:** Clean green-and-cream UI built with JSP, JSTL, and custom CSS.
 
 ## 🛠️ Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Java 21 | Backend programming |
-| JSP | Dynamic web pages |
-| Jakarta Servlets | Handle HTTP requests and application logic |
-| JDBC | Connect Java to MySQL |
-| MySQL 8 | Relational database |
-| Maven | Dependency management and project building |
+| JSP & JSTL 3.0 | Dynamic, XSS-safe web pages |
+| Jakarta Servlets 6.0 | HTTP controllers and security filters (`CsrfFilter`, `AuthFilter`) |
+| JDBC & HikariCP | High-performance database connection pooling |
+| MySQL 8 / TiDB Cloud | Relational database (local & cloud) |
+| Maven | Dependency management, test execution, and WAR packaging |
 | Apache Tomcat 10.1 | Java web application server |
-| HTML and CSS | User interface |
-| Railway | Cloud deployment and database hosting |
-| Git and GitHub | Version control and source code hosting |
+| JUnit 5 & Mockito | Automated service-layer unit testing (16 tests) |
+| Docker & Render | Containerized cloud deployment |
+| Git & GitHub | Version control and source code hosting |
 
 ## 🏗️ System Architecture
 
-RecipeNest follows a layered architecture to separate application responsibilities.
+RecipeNest follows a clean multi-layered architecture to separate concerns:
 
-1. **Presentation Layer:** JSP pages display the interface and recipe information.
-2. **Servlet Layer:** Servlets process user requests, validate inputs, and coordinate application operations.
-3. **DAO Layer:** Data Access Objects execute SQL queries and manage database operations.
-4. **Model Layer:** Java classes represent application entities such as users and recipes.
-5. **Database Layer:** MySQL stores users, recipes, ratings, and comments.
+1. **Filter Layer:** `CsrfFilter` and `AuthenticationFilter` validate CSRF tokens and protect authenticated routes.
+2. **Presentation Layer:** JSP pages with JSTL `<c:out>` render the user interface safely.
+3. **Servlet Layer:** Servlets handle HTTP requests/responses and delegate business rules to services.
+4. **Service Layer:** `UserService`, `RecipeService`, and `RatingService` enforce validation, ownership authorization, and structured SLF4J logging.
+5. **DAO Layer:** Data Access Objects execute parameterized SQL queries via HikariCP connections.
+6. **Model & Exception Layer:** Domain entities (`User`, `Recipe`, `Rating`, `Comment`) and custom exceptions (`ServiceException`, `UnauthorizedActionException`).
 
 ### Request Flow
 
-`Browser → JSP / Servlet → DAO → JDBC → MySQL`
-
-The result is returned to the user through the web interface.
+`Browser → Security Filters → Servlet → Service → DAO → HikariCP → MySQL`
 
 ## 🗄️ Database Design
 
-The application uses four main relational tables.
+The application uses four relational tables:
 
 | Table | Purpose |
 |---|---|
-| `users` | Stores user accounts and roles |
-| `recipes` | Stores recipe details and the associated user |
-| `ratings` | Stores user ratings for recipes |
-| `comments` | Stores comments associated with recipes and users |
+| `users` | Stores user accounts, hashed passwords, and roles |
+| `recipes` | Stores recipe details and the owner's `user_id` |
+| `ratings` | Stores 1–5 star user ratings for recipes |
+| `comments` | Stores user comments associated with recipes |
 
 **Database relationships:**
 
 - One user can submit multiple recipes.
-- Users can rate recipes, with a unique constraint preventing duplicate ratings by the same user for a recipe.
+- Users can rate recipes, with a unique constraint `(user_id, recipe_id)` preventing duplicate ratings.
 - Users can comment on recipes.
 - Foreign keys connect recipes, ratings, and comments to their related records.
 
@@ -80,7 +80,7 @@ To run the project locally, install:
 
 - JDK 21
 - Apache Maven 3.9 or later
-- MySQL Server 8.0 or later
+- MySQL Server 8.0 or later (or a TiDB Cloud cluster)
 - Apache Tomcat 10.1
 - Git
 
@@ -95,16 +95,12 @@ cd RecipeNest
 
 ### 2. Create the database
 
-Open MySQL Workbench and execute:
+Open MySQL Workbench (or your MySQL client) and execute:
 
 ```sql
 CREATE DATABASE project_db;
 USE project_db;
-```
 
-Create the following tables:
-
-```sql
 CREATE TABLE users (
     user_id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL,
@@ -146,21 +142,21 @@ CREATE TABLE comments (
 );
 ```
 
-### 3. Configure database credentials
+### 3. Configure database environment variables
 
-For local development, set the `RECIPENEST_DB_PASSWORD` environment variable to your local MySQL password.
-
-In Windows PowerShell, for the current terminal session:
+Set the following environment variables before starting Tomcat (in Windows PowerShell):
 
 ```powershell
-$env:RECIPENEST_DB_PASSWORD = "YOUR_LOCAL_MYSQL_PASSWORD"
+$env:MYSQL_HOST = "localhost"
+$env:MYSQL_PORT = "3306"
+$env:MYSQL_DATABASE = "project_db"
+$env:MYSQL_USER = "root"
+$env:MYSQL_PASSWORD = "YOUR_LOCAL_MYSQL_PASSWORD"
 ```
 
-Replace the placeholder with your own local database password. Never commit actual passwords to GitHub.
+Replace the placeholder with your own database password. Never commit actual credentials to GitHub.
 
-The application is configured to use the local `project_db` database when Railway's MySQL environment variables are not present.
-
-### 4. Build the application
+### 4. Run unit tests & build the WAR
 
 From the project directory, run:
 
@@ -168,67 +164,58 @@ From the project directory, run:
 mvn clean package
 ```
 
-Maven generates the WAR file at:
-
-`target/recipenest.war`
+Maven runs all **16 unit tests** and generates the WAR file at `target/recipenest.war`.
 
 ### 5. Deploy to Apache Tomcat
 
-Copy `target/recipenest.war` into the Tomcat `webapps` directory and start Tomcat.
+Copy `target/recipenest.war` into Tomcat's `webapps` directory, start Tomcat, and open:
 
-Open the application at:
+```powershell
+Copy-Item "target\recipenest.war" "C:\Dev\apache-tomcat-10.1.60\webapps\"
+& "C:\Dev\apache-tomcat-10.1.60\bin\catalina.bat" run
+```
 
-http://localhost:8080/recipenest/
+Visit: http://localhost:8080/recipenest/
 
 ## ☁️ Cloud Deployment
 
-RecipeNest is deployed on Railway with a MySQL database.
+RecipeNest is containerized with Docker and deployed on **Render** connected to a managed **TiDB Cloud (MySQL-compatible)** database using the same environment variables:
 
-The hosted application uses environment variables for its database connection settings, including:
-
-- `MYSQLHOST`
-- `MYSQLPORT`
-- `MYSQLDATABASE`
-- `MYSQLUSER`
-- `MYSQLPASSWORD`
-
-Database credentials should be configured through the hosting platform's environment variables rather than stored in source code.
+- `MYSQL_HOST`
+- `MYSQL_PORT`
+- `MYSQL_DATABASE`
+- `MYSQL_USER`
+- `MYSQL_PASSWORD`
 
 ## 🔐 Security Considerations
 
-- Passwords are hashed during registration using BCrypt.
-- Authenticated actions use session-based user identification.
-- User-provided inputs are validated before database operations.
-- Database credentials are managed through environment variables.
-- Database relationships are enforced using primary keys, foreign keys, and unique constraints.
+- **Password Hashing:** Passwords are salted and hashed using `BCrypt`.
+- **CSRF Protection:** Synchronizer Token Pattern enforced via `CsrfFilter` on all `POST` requests.
+- **Session Security:** Session IDs are rotated on login (`request.changeSessionId()`) with `HttpOnly` session cookies.
+- **Authorization:** Only the creator of a recipe can edit or delete it.
+- **XSS & SQLi Prevention:** JSTL `<c:out>` escapes user-generated output, and JDBC `PreparedStatement` prevents SQL injection.
 
-## 🧪 Testing
+## 🧪 Automated & Manual Testing
 
-The following application workflows have been tested:
-
-- User registration and login
-- User logout and session handling
-- Adding recipes
-- Viewing the recipe listing and details
-- Saving comments and ratings
-- Connecting the application to the hosted MySQL database
-- Accessing the deployed application through its public URL
+- **Automated Unit Tests (16/16 Passing):** JUnit 5 and Mockito test suites (`UserServiceTest`, `RecipeServiceTest`, `RatingServiceTest`) verify validation, authentication, recipe ownership checks, ratings, and comments.
+- **End-to-End Workflows Verified:**
+  - User registration, login, logout, and session handling
+  - Creating, editing, and deleting recipes with CSRF & ownership enforcement
+  - Paginated recipe browsing, keyword search, and category filtering
+  - Submitting ratings and comments on both local Tomcat and live Render deployments
 
 ## 🔮 Future Enhancements
 
-- Edit and delete recipes
-- Recipe image uploads
-- User profiles and personal recipe collections
-- Improved recipe discovery and recommendations
-- Additional input validation and security hardening
-- Automated testing and deployment workflows
+- Recipe image uploads (cloud object storage)
+- User profiles and personal saved recipe collections
+- Dietary tags and nutritional breakdown
+- CI/CD pipeline with GitHub Actions
 
 ## 🎓 Academic Project
 
-RecipeNest was developed as a Java web development project to demonstrate object-oriented programming, web application development, database connectivity, SQL operations, and cloud deployment.
+RecipeNest was developed as a Java web development project to demonstrate object-oriented programming, layered web architecture, database connectivity, security best practices, automated unit testing, and cloud deployment.
 
-**Developer:** Aarish Alam
-
+**Developer:** Aarish Alam  
 **GitHub:** [arishified](https://github.com/arishified)
 
 ---
